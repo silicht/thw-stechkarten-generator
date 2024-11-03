@@ -1,15 +1,14 @@
 import argparse
 import sys
 
-from magnet_generator.importer import Importer
+from magnet_generator.generator import Generator
 
 
 def main():
-    print("Hello World")
     arguments = parse_arguments(sys.argv[1:])
 
-    importer = Importer(arguments.input, arguments.output)
-    importer.run()
+    generator = Generator(arguments.input, arguments.output)
+    generator.run()
 
 
 def parse_arguments(args):

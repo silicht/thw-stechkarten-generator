@@ -7,7 +7,7 @@ from barcode.writer import SVGWriter
 from jinja2 import Environment, PackageLoader, select_autoescape
 
 
-class Importer:
+class Generator:
     def __init__(self, input_file: str, output_file: str):
         self.workbook = openpyxl.load_workbook(filename=input_file)
         self.helfer = []
@@ -15,6 +15,8 @@ class Importer:
         self.output_path = os.path.dirname(self.output_file)
 
     def run(self):
+        print("Run MagnetGenerator\n")
+
         self._load_helfer()
         self._load_qualifikationen()
         self._load_symbols()
@@ -39,18 +41,23 @@ class Importer:
                 "qualifikationen": [],
             })
 
+        print(f"{len(self.helfer)} Helfer geladen")
+
     def _load_qualifikationen(self):
 
+        counter = 0
         for quali in self.workbook["Qualifikationen"]:
             helfer = self._find_helfer(vorname=quali[4].value, nachname=quali[3].value)
             qz = self._find_qualifikationszuordnung(quali[7].value)
             if helfer is not None and qz is not None:
+                counter = counter + 1
                 helfer["qualifikationen"].append({
                     "name": qz[0].value,
                     "short": qz[1].value,
                     "backgroundcolor": qz[2].value,
                     "fontcolor": qz[3].value,
                 })
+        print(f"{counter} Qualifikationen geladen")
 
     def _find_helfer(self, vorname: str, nachname: str):
         for h in self.helfer:
@@ -70,25 +77,37 @@ class Importer:
                     continue
 
     def _load_helfernummern(self):
+        counter_ausweis = 0
+        counter_zusatz = 0
         for h in self.helfer:
             for ausweis in self.workbook["Helferausweise"]:
                 if ausweis[1].value == h["nachname"] and ausweis[2].value == h["vorname"]:
                     h["ausweisnummer"] = ausweis[6].value
+                    counter_ausweis = counter_ausweis + 1
 
             for nummer in self.workbook["Zusätzliche Helfernummern"]:
                 if nummer[0].value == h["nachname"] and nummer[1].value == h["vorname"]:
                     h["ausweisnummer"] = nummer[2].value
+                    counter_zusatz = counter_zusatz + 1
+
+        print(f"{counter_ausweis} Helferausweise geladen")
+        print(f"{counter_zusatz} zusätzliche Helfernummern geladen")
 
     def _generate_barcodes(self):
 
         Path(self.output_path).joinpath("barcodes").mkdir(parents=True, exist_ok=True)
 
+        counter = 0
         for h in self.helfer:
             if "ausweisnummer" in h:
                 absolute_path = Code128(h["ausweisnummer"], writer=SVGWriter()).save(
                     f"{self.output_path}/barcodes/{h["ausweisnummer"]}", {})
 
                 h["ausweisimage"] = absolute_path.replace(self.output_path, "")
+
+                counter = counter + 1
+
+        print(f"{counter} Barcodes erstellt")
 
     def _generate_html(self):
         env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
@@ -99,3 +118,5 @@ class Importer:
         output_file = open(self.output_file, "w")
         output_file.write(result)
         output_file.close()
+
+        print(f"\nOutput-Datei erstellt: {self.output_file}")
