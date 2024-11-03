@@ -15,13 +15,13 @@
           <div class="name">{{ h.vorname }} {{ h.nachname }}</div>
             <div class="images-container">
                 <img class="symbol" src="/einheiten/{{ h.symbol }}" alt="{{ h.einheit }}" />
-                <div class="barcode"><img src="{{ h.ausweisimage|safe }}" alt="Barcode von {{ h.vorname }} {{ h.nachname }}" /></div>
+                <div class="barcode"><img src="{{ h.ausweisimage|safe }}" /></div>
             </div>
           <div class="position">{{ h.position }}</div>
           <div class="qualifikationen">
-<!--            {% for q in h.qualifikationen %}-->
-<!--            <span class="qualifikation">{{ q }}</span>-->
-<!--            {% endfor %}-->
+            {% for q in h.qualifikationen %}
+            <span class="qualifikation" style="color: {{ q.fontcolor }}; background-color: {{ q.backgroundcolor }}">{{ q.short }}</span>
+            {% endfor %}
           </div>
         </div>
       {% endfor %}

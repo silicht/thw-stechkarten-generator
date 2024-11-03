@@ -18,6 +18,7 @@ class Importer:
         self._load_helfer()
         self._load_qualifikationen()
         self._load_symbols()
+        self._load_helfernummern()
         self._generate_barcodes()
         self._generate_html()
 
@@ -25,30 +26,41 @@ class Importer:
         self.helfer = []
 
         for helfer in self.workbook["Helfer"]:
-            if helfer[0].value == "Nachname":
+            if helfer[0].value == "Nachname" or helfer[0].value is None:
                 continue
 
             self.helfer.append({
                 "nachname": helfer[0].value,
                 "vorname": helfer[1].value,
                 "status": helfer[2].value,
-                "einheit": helfer[4].value,
-                "position": helfer[5].value,
+                "einheit": "JuGR" if helfer[2].value == "JHe" else helfer[4].value or "",
+                "position": "Junghelfer/in" if helfer[2].value == "JHe" else helfer[5].value or "Nicht positioniert",
                 "experte": True if helfer[10].value == "bestätigt" else False,
-                "qualifikationen": []
+                "qualifikationen": [],
             })
 
     def _load_qualifikationen(self):
 
         for quali in self.workbook["Qualifikationen"]:
             helfer = self._find_helfer(vorname=quali[4].value, nachname=quali[3].value)
-            if helfer is not None:
-                helfer["qualifikationen"].append(quali[7].value)
+            qz = self._find_qualifikationszuordnung(quali[7].value)
+            if helfer is not None and qz is not None:
+                helfer["qualifikationen"].append({
+                    "name": qz[0].value,
+                    "short": qz[1].value,
+                    "backgroundcolor": qz[2].value,
+                    "fontcolor": qz[3].value,
+                })
 
     def _find_helfer(self, vorname: str, nachname: str):
         for h in self.helfer:
             if h["vorname"] == vorname and h["nachname"] == nachname:
                 return h
+
+    def _find_qualifikationszuordnung(self, funktion: str):
+        for z in self.workbook["Qualifikationszuordnung"]:
+            if z[0].value == funktion:
+                return z
 
     def _load_symbols(self):
         for h in self.helfer:
@@ -57,25 +69,26 @@ class Importer:
                     h["symbol"] = symbol[1].value
                     continue
 
+    def _load_helfernummern(self):
+        for h in self.helfer:
+            for ausweis in self.workbook["Helferausweise"]:
+                if ausweis[1].value == h["nachname"] and ausweis[2].value == h["vorname"]:
+                    h["ausweisnummer"] = ausweis[6].value
+
+            for nummer in self.workbook["Zusätzliche Helfernummern"]:
+                if nummer[0].value == h["nachname"] and nummer[1].value == h["vorname"]:
+                    h["ausweisnummer"] = nummer[2].value
+
     def _generate_barcodes(self):
 
         Path(self.output_path).joinpath("barcodes").mkdir(parents=True, exist_ok=True)
 
         for h in self.helfer:
-            for ausweis in self.workbook["Helferausweise"]:
-                if "ausweisnummer" in h:
-                    continue
+            if "ausweisnummer" in h:
+                absolute_path = Code128(h["ausweisnummer"], writer=SVGWriter()).save(
+                    f"{self.output_path}/barcodes/{h["ausweisnummer"]}", {})
 
-                if ausweis[1].value == h["nachname"] and ausweis[2].value == h["vorname"]:
-                    # rv = BytesIO()
-                    # Code128(ausweis[6].value, writer=SVGWriter()).write(rv)
-                    # h["ausweisimage"] = rv.getvalue().decode("utf-8")
-                    absolute_path = Code128(ausweis[6].value, writer=SVGWriter()).save(
-                        f"{self.output_path}/barcodes/{ausweis[6].value}", {})
-
-                    h["ausweisimage"] = absolute_path.replace(self.output_path, "")
-
-                    continue
+                h["ausweisimage"] = absolute_path.replace(self.output_path, "")
 
     def _generate_html(self):
         env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())

@@ -15,7 +15,7 @@ body {
     overflow: hidden;
     margin-left: -1px;
     margin-bottom: -1px;
-    font-size: 14px;
+    font-size: 12px;
 
     .name {
         text-align: center;
@@ -30,6 +30,11 @@ body {
         flex-direction: row;
         align-items: center;
 
+        .symbol {
+            width: 1.5cm;
+            margin-left: 2mm;
+        }
+
         .barcode {
             flex: 1;
             height: 1.2cm;
@@ -42,16 +47,19 @@ body {
         }
     }
 
-    .symbol {
-        width: 1.5cm;
-        margin-left: 2mm;
-    }
-
     .position {
         text-align: center;
+        margin-top: -5px;
     }
 
-    .barcode {
-        display: inline-block;
+    .qualifikationen  {
+        padding: 5px;
+
+        .qualifikation {
+            font-size: 10px;
+            background-color: gray;
+            border-radius: 5px;
+            padding: 3px 5px;
+        }
     }
 }
