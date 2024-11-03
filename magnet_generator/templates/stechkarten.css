@@ -1,0 +1,57 @@
+body {
+    font-family: Arial;
+    font-size: 14px;
+}
+
+.stechkarten-container {
+    font-size: 0;
+}
+
+.karte {
+    border: 1px solid black;
+    width: 8cm;
+    height: 3.5cm;
+    display: inline-block;
+    overflow: hidden;
+    margin-left: -1px;
+    margin-bottom: -1px;
+    font-size: 14px;
+
+    .name {
+        text-align: center;
+        font-weight: bold;
+        font-size: 20px;
+        background-color: #cccccc;
+        padding: 1mm;
+    }
+
+    .images-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+
+        .barcode {
+            flex: 1;
+            height: 1.2cm;
+            overflow: hidden;
+            margin: 0 5mm 2mm;
+
+            img {
+                width: 100%;
+            }
+        }
+    }
+
+    .symbol {
+        width: 1.5cm;
+        margin-left: 2mm;
+    }
+
+    .position {
+        text-align: center;
+    }
+
+    .barcode {
+        display: inline-block;
+    }
+}

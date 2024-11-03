@@ -1,0 +1,30 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Stechkarten</title>
+    <meta name="description" content="Stechkarten">
+    <style>
+      {% include "stechkarten.css" %}
+    </style>
+  </head>
+
+  <body>
+    <div class="stechkarten-container">
+      {% for h in helfer %}
+        <div class="karte">
+          <div class="name">{{ h.vorname }} {{ h.nachname }}</div>
+            <div class="images-container">
+                <img class="symbol" src="/einheiten/{{ h.symbol }}" alt="{{ h.einheit }}" />
+                <div class="barcode"><img src="{{ h.ausweisimage|safe }}" alt="Barcode von {{ h.vorname }} {{ h.nachname }}" /></div>
+            </div>
+          <div class="position">{{ h.position }}</div>
+          <div class="qualifikationen">
+<!--            {% for q in h.qualifikationen %}-->
+<!--            <span class="qualifikation">{{ q }}</span>-->
+<!--            {% endfor %}-->
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </body>
+</html>

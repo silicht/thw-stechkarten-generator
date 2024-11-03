@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "magnet-generator"
+version = "0.1.0"
+description = "Generiere Karten für die THW-Anwesenheitstafel"
+authors = ["Simon Lichtinghagen <simon@lichtinghagen.com>"]
+license = "MIT"
+readme = "README.md"
+packages = [{include = "magnet_generator"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+openpyxl = "^3.1.2"
+yattag = "^1.15.1"
+jinja2 = "^3.1.4"
+python-barcode = "^0.15.1"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
