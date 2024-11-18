@@ -18,7 +18,7 @@ class Generator:
         print("Run MagnetGenerator\n")
 
         self._load_helfer()
-        self._load_qualifikationen()
+        self._load_funktionen()
         self._load_symbols()
         self._load_helfernummern()
         self._generate_barcodes()
@@ -38,34 +38,34 @@ class Generator:
                 "einheit": "JuGR" if helfer[2].value == "JHe" else helfer[4].value or "",
                 "position": "Junghelfer/in" if helfer[2].value == "JHe" else helfer[5].value or "Nicht positioniert",
                 "experte": True if helfer[10].value == "bestätigt" else False,
-                "qualifikationen": [],
+                "funktionen": [],
             })
 
         print(f"{len(self.helfer)} Helfer geladen")
 
-    def _load_qualifikationen(self):
+    def _load_funktionen(self):
 
         counter = 0
-        for quali in self.workbook["Qualifikationen"]:
-            helfer = self._find_helfer(vorname=quali[4].value, nachname=quali[3].value)
-            qz = self._find_qualifikationszuordnung(quali[7].value)
+        for funktion in self.workbook["Funktionen"]:
+            helfer = self._find_helfer(vorname=funktion[4].value, nachname=funktion[3].value)
+            qz = self._find_funktionszuordnung(funktion[7].value)
             if helfer is not None and qz is not None:
                 counter = counter + 1
-                helfer["qualifikationen"].append({
+                helfer["funktionen"].append({
                     "name": qz[0].value,
                     "short": qz[1].value,
                     "backgroundcolor": qz[2].value,
                     "fontcolor": qz[3].value,
                 })
-        print(f"{counter} Qualifikationen geladen")
+        print(f"{counter} Funktionen geladen")
 
     def _find_helfer(self, vorname: str, nachname: str):
         for h in self.helfer:
             if h["vorname"] == vorname and h["nachname"] == nachname:
                 return h
 
-    def _find_qualifikationszuordnung(self, funktion: str):
-        for z in self.workbook["Qualifikationszuordnung"]:
+    def _find_funktionszuordnung(self, funktion: str):
+        for z in self.workbook["Funktionszuordnung"]:
             if z[0].value == funktion:
                 return z
 

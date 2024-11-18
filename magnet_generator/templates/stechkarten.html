@@ -18,9 +18,9 @@
                 <div class="barcode"><img src="{{ h.ausweisimage|safe }}" /></div>
             </div>
           <div class="position">{{ h.position }}</div>
-          <div class="qualifikationen">
-            {% for q in h.qualifikationen %}
-            <span class="qualifikation" style="color: {{ q.fontcolor }}; background-color: {{ q.backgroundcolor }}">{{ q.short }}</span>
+          <div class="funktionen">
+            {% for q in h.funktionen %}
+            <span class="funktion" style="color: {{ q.fontcolor }}; background-color: {{ q.backgroundcolor }}">{{ q.short }}</span>
             {% endfor %}
           </div>
         </div>
