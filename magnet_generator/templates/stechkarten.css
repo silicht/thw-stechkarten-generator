@@ -25,6 +25,14 @@ body {
         padding: 1mm;
     }
 
+    &.StatusJHe .name {
+        background-color: #f79117;
+    }
+
+    &.Anwaerter .name {
+        background-color: #00acef;
+    }
+
     .images-container {
         display: flex;
         flex-direction: row;

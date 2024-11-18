@@ -39,6 +39,7 @@ class Generator:
                 "einheit": "JuGR" if helfer[2].value == "JHe" else helfer[4].value or "",
                 "position": "Junghelfer/in" if helfer[2].value == "JHe" else helfer[5].value or "Nicht positioniert",
                 "experte": True if helfer[10].value == "bestätigt" else False,
+                "anwaerter": helfer[5].value == "Helferanwärter/in",
                 "funktionen": [],
             })
 
@@ -75,7 +76,6 @@ class Generator:
             for symbol in self.workbook["Symbolzuordnung"]:
                 if h["einheit"] == symbol[0].value:
                     symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{symbol[1].value}"
-                    print(symbol_path)
                     h["symbol"] = f"file://{symbol_path}"
                     continue
 

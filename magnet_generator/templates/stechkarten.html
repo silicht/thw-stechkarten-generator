@@ -11,7 +11,7 @@
   <body>
     <div class="stechkarten-container">
       {% for h in helfer %}
-        <div class="karte">
+        <div class="karte Status{{ h.status }} {% if h.anwaerter %}Anwaerter{% endif %}">
           <div class="name">{{ h.vorname }} {{ h.nachname }}</div>
             <div class="images-container">
                 <img class="symbol" src="{{ h.symbol }}" alt="{{ h.einheit }}" />
