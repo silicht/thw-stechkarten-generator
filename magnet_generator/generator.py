@@ -1,4 +1,5 @@
 import os
+import pathlib
 from pathlib import Path
 
 import openpyxl
@@ -73,7 +74,9 @@ class Generator:
         for h in self.helfer:
             for symbol in self.workbook["Symbolzuordnung"]:
                 if h["einheit"] == symbol[0].value:
-                    h["symbol"] = symbol[1].value
+                    symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{symbol[1].value}"
+                    print(symbol_path)
+                    h["symbol"] = f"file://{symbol_path}"
                     continue
 
     def _load_helfernummern(self):
@@ -103,7 +106,7 @@ class Generator:
                 absolute_path = Code128(h["ausweisnummer"], writer=SVGWriter()).save(
                     f"{self.output_path}/barcodes/{h["ausweisnummer"]}", {})
 
-                h["ausweisimage"] = absolute_path.replace(self.output_path, "")
+                h["ausweisimage"] = absolute_path.replace(self.output_path + "/", "")
 
                 counter = counter + 1
 
