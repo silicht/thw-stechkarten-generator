@@ -77,15 +77,21 @@ class Generator:
 
     def _load_symbols(self):
         for h in self.helfer:
+            filename = "Helfer.svg"
+
             for symbol in self.workbook["Symbolzuordnung"]:
                 if h["einheit"] == symbol[0].value:
-                    symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{symbol[1].value}"
-                    h["symbol"] = f"file://{symbol_path}"
+                    filename = symbol[1].value
                     continue
+
+            symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{filename}"
+            h["symbol"] = f"file://{symbol_path}"
+
 
     def _load_helfernummern(self):
         counter_ausweis = 0
         counter_zusatz = 0
+        counter_keine_helfernummer = 0
         for h in self.helfer:
             for ausweis in self.workbook["Helferausweise"]:
                 if ausweis[1].value == h["nachname"] and ausweis[2].value == h["vorname"]:
@@ -97,8 +103,20 @@ class Generator:
                     h["ausweisnummer"] = nummer[2].value
                     counter_zusatz = counter_zusatz + 1
 
+            if h.get("ausweisnummer") is None:
+                counter_keine_helfernummer = counter_keine_helfernummer + 1
+
         print(f"{counter_ausweis} Helferausweise geladen")
         print(f"{counter_zusatz} zusätzliche Helfernummern geladen")
+
+        if counter_keine_helfernummer > 0:
+            print(f"Es fehlen {counter_keine_helfernummer} Helfernummern:\n")
+
+            for h in self.helfer:
+                if h.get("ausweisnummer") is None:
+                    print(f"{h["nachname"]}, {h["vorname"]}")
+
+            print("\nBitte in Tabelle \"Zusätzliche Helfernummern\" aufnehmen!")
 
     def _generate_barcodes(self):
 
