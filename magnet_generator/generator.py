@@ -1,19 +1,22 @@
 import os
 import pathlib
+import tempfile
 from pathlib import Path
 
 import openpyxl
 from barcode import Code128
 from barcode.writer import SVGWriter
 from jinja2 import Environment, PackageLoader, select_autoescape
+from weasyprint import HTML
 
 
 class Generator:
-    def __init__(self, input_file: str, output_file: str):
+    def __init__(self, input_file: str, output_file: str, temp_path: pathlib.Path):
         self.workbook = openpyxl.load_workbook(filename=input_file)
         self.helfer = []
         self.output_file = output_file
         self.output_path = os.path.dirname(self.output_file)
+        self.temp_path = temp_path or tempfile.TemporaryDirectory()
 
     def run(self):
         print("Run MagnetGenerator\n")
@@ -24,6 +27,7 @@ class Generator:
         self._load_helfernummern()
         self._generate_barcodes()
         self._generate_html()
+        self._generate_pdf()
 
     def _load_helfer(self):
         self.helfer = []
@@ -98,15 +102,15 @@ class Generator:
 
     def _generate_barcodes(self):
 
-        Path(self.output_path).joinpath("barcodes").mkdir(parents=True, exist_ok=True)
+        Path(self.temp_path).joinpath("barcodes").mkdir(parents=True, exist_ok=True)
 
         counter = 0
         for h in self.helfer:
             if "ausweisnummer" in h:
                 absolute_path = Code128(h["ausweisnummer"], writer=SVGWriter()).save(
-                    f"{self.output_path}/barcodes/{h["ausweisnummer"]}", {})
+                    f"{self.temp_path}/barcodes/{h["ausweisnummer"]}", {})
 
-                h["ausweisimage"] = absolute_path.replace(self.output_path + "/", "")
+                h["ausweisimage"] = f"barcodes/{h["ausweisnummer"]}.svg"
 
                 counter = counter + 1
 
@@ -118,8 +122,13 @@ class Generator:
 
         result = template.render(helfer=self.helfer)
 
-        output_file = open(self.output_file, "w")
+        self.temp_html_file = self.temp_path / "output.html"
+
+        output_file = open(self.temp_html_file, "w")
         output_file.write(result)
         output_file.close()
 
-        print(f"\nOutput-Datei erstellt: {self.output_file}")
+        print(f"\nTemporäre HTML-Datei erstellt: {self.temp_html_file}")
+
+    def _generate_pdf(self):
+        HTML(filename=self.temp_html_file).write_pdf(self.output_file)

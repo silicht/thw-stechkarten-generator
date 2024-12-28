@@ -1,4 +1,5 @@
 import argparse
+import pathlib
 import sys
 
 from magnet_generator.generator import Generator
@@ -7,7 +8,7 @@ from magnet_generator.generator import Generator
 def main():
     arguments = parse_arguments(sys.argv[1:])
 
-    generator = Generator(arguments.input, arguments.output)
+    generator = Generator(arguments.input, arguments.output, arguments.temp_path)
     generator.run()
 
 
@@ -26,6 +27,10 @@ def parse_arguments(args):
                         required=True,
                         help='Output file',
                         type=str)
+
+    parser.add_argument("-p", "--temp-path",
+                        help='Path for temporary files',
+                        type=pathlib.Path)
 
     return parser.parse_args(args)
 
