@@ -24,9 +24,7 @@ class Generator:
 
         print("Daten einlesen...")
         self._load_helfer()
-        self._load_qualifikation("Funktionen", 7)
-        self._load_qualifikation("Berechtigungen", 8)
-        self._load_qualifikation("Gesundheitsvorsorge", 8)
+        self._load_qualifikationen()
         self._load_symbols()
         self._load_helfernummern()
 
@@ -58,30 +56,41 @@ class Generator:
 
         print(f"{len(self.helfer)} Helfer geladen")
 
-    def _load_qualifikation(self, qualifikation, column_qualikation):
-        counter = 0
-        for funktion in self.workbook[qualifikation]:
-            helfer = self._find_helfer(vorname=funktion[4].value, nachname=funktion[3].value)
-            qz = self._find_qualifikationszuordnung(qualifikation, funktion[column_qualikation].value)
-            if helfer is not None and qz is not None:
-                counter = counter + 1
-                helfer["funktionen"].append({
-                    "name": qz[1].value,
-                    "short": qz[2].value,
-                    "backgroundcolor": qz[3].value,
-                    "fontcolor": qz[4].value,
-                })
-        print(f"{counter} {qualifikation} geladen")
-
     def _find_helfer(self, vorname: str, nachname: str):
         for h in self.helfer:
             if h["vorname"] == vorname and h["nachname"] == nachname:
                 return h
 
-    def _find_qualifikationszuordnung(self, quelle: str, qualifikation: str):
-        for z in self.workbook["Qualifikationszuordnung"]:
-            if z[0].value == quelle and z[1].value == qualifikation:
-                return z
+    def _load_qualifikationen(self):
+        for q in self.workbook["Qualifikationszuordnung"]:
+            quelle = q[0].value
+            qualifikation = q[1].value
+
+            if quelle == 'Quelle':
+                continue
+
+            quali_column = 7 if quelle == 'Funktionen' else 8
+
+            for i in self.workbook[quelle]:
+                if i[quali_column].value == qualifikation:
+                    helfer = self._find_helfer(i[4].value, i[3].value)
+                    if helfer is None:
+                        continue
+                    helfer["funktionen"].append({
+                        "name": q[1].value,
+                        "short": q[2].value,
+                        "backgroundcolor": q[3].value,
+                        "fontcolor": q[4].value,
+                        "extends": q[6].value
+                    })
+
+        # Remove extended qualifications
+        for h in self.helfer:
+            for f in h['funktionen']:
+                if f['extends']:
+                    extends = f['extends'].split(',')
+                    for e in extends:
+                        h['funktionen'] = [ff for ff in h['funktionen'] if ff['short'] != e]
 
     def _load_symbols(self):
         for h in self.helfer:
