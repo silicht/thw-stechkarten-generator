@@ -1,0 +1,31 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Stechkarten - Legende</title>
+  <meta name="description" content="Stechkarten">
+  <style>
+    {% include "legende.css" %}
+  </style>
+</head>
+
+<body>
+  <div class="legende-container">
+    <h1>Legende</h1>
+    <table>
+      <tr>
+        <th>Abkürzung</th>
+        <th>Qualifkation</th>
+      </tr>
+      {% for q in qualifikationen %}
+      <tr>
+        <td><span class="funktion" style="color: {{ q.fontcolor }}; background-color: {{ q.backgroundcolor }}">{{
+            q.short }}</span></td>
+        <td>{{ q.qualifikation }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</body>
+
+</html>

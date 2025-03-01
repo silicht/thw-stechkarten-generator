@@ -1,3 +1,4 @@
+import csv
 import os
 import pathlib
 import tempfile
@@ -21,15 +22,20 @@ class Generator:
     def run(self):
         print("Run MagnetGenerator\n")
 
+        print("Daten einlesen...")
         self._load_helfer()
         self._load_qualifikation("Funktionen", 7)
         self._load_qualifikation("Berechtigungen", 8)
         self._load_qualifikation("Gesundheitsvorsorge", 8)
         self._load_symbols()
         self._load_helfernummern()
+
+        print("\nDateien generieren...")
         self._generate_barcodes()
         self._generate_html()
         self._generate_pdf()
+        self._generate_overview()
+        self._generate_legende()
 
     def _load_helfer(self):
         self.helfer = []
@@ -89,7 +95,6 @@ class Generator:
             symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{filename}"
             h["symbol"] = f"file://{symbol_path}"
 
-
     def _load_helfernummern(self):
         counter_ausweis = 0
         counter_zusatz = 0
@@ -148,7 +153,60 @@ class Generator:
         output_file.write(result)
         output_file.close()
 
-        print(f"\nTemporäre HTML-Datei erstellt: {self.temp_html_file}")
+        print(f"Temporäre HTML-Datei erstellt: {self.temp_html_file}")
 
     def _generate_pdf(self):
         HTML(filename=self.temp_html_file).write_pdf(self.output_file)
+        print(f"Stechkarten (PDF) erstellt: {self.output_file}")
+
+    def _generate_overview(self):
+        columns = [ "nachname", "vorname", "position" ]
+
+        for h in self.helfer:
+            for f in h['funktionen']:
+                if not f['short'] in columns:
+                    columns.append(f['short'])
+
+        rows = []
+        for h in self.helfer:
+            row = [''] * len(columns)
+            row[0] = h['nachname']
+            row[1] = h['vorname']
+            row[2] = h['position']
+
+            for f in h['funktionen']:
+                row[columns.index(f['short'])] = 'TRUE'
+
+            rows.append(row)
+
+        overview_file = self.temp_path / "overview.csv"
+        with open(overview_file, 'w', newline='') as csvfile:
+            overview_writer = csv.writer(csvfile)
+            overview_writer.writerow(columns)
+            overview_writer.writerows(rows)
+
+        print(f"Übersicht erstellt: {overview_file}")
+
+    def _generate_legende(self):
+        qualifikationen = []
+
+        for q in self.workbook["Qualifikationszuordnung"]:
+            if q[2].value == "Kurzname":
+                continue
+
+            qualifikationen.append({
+                "quelle": q[0].value,
+                "qualifikation": q[1].value,
+                "short": q[2].value,
+                "backgroundcolor": q[3].value,
+                "fontcolor": q[4].value
+            })
+
+        env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
+        template = env.get_template("legende.html")
+        result = template.render(qualifikationen=qualifikationen)
+
+        legende_file = self.temp_path / "legende.pdf"
+        HTML(string=result).write_pdf(legende_file)
+
+        print(f"Legende (PDF) erstellt: {legende_file}")
