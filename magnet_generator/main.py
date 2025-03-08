@@ -1,4 +1,5 @@
 import argparse
+import importlib.metadata
 import pathlib
 import sys
 
@@ -13,6 +14,7 @@ def main():
 
 
 def parse_arguments(args):
+    version = importlib.metadata.version('magnet-generator')
     parser = argparse.ArgumentParser(
         prog='MagnetGenerator',
         description='Generiere Karten für die THW-Anwesenheitstafel'
@@ -34,6 +36,10 @@ def parse_arguments(args):
     parser.add_argument("-p", "--temp-path",
                         help='Path for temporary files',
                         type=pathlib.Path)
+
+    parser.add_argument('--version',
+                        action='version',
+                        version=f'%(prog)s {version}')
 
     return parser.parse_args(args)
 
