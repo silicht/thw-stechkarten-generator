@@ -29,6 +29,10 @@ body {
         background-color: #f79117;
     }
 
+    &.StatusAusgeschieden .name {
+        background-color: #ff0000;
+    }
+
     &.Anwaerter .name {
         background-color: #00acef;
     }
@@ -72,5 +76,12 @@ body {
             padding: 3px 5px;
             white-space: nowrap;
         }
+    }
+
+    .placeholder {
+        text-align: center;
+        font-weight: bold;
+        font-size: 20px;
+        margin-top: 1cm;
     }
 }

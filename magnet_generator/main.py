@@ -8,7 +8,7 @@ from magnet_generator.generator import Generator
 def main():
     arguments = parse_arguments(sys.argv[1:])
 
-    generator = Generator(arguments.input, arguments.output, arguments.temp_path)
+    generator = Generator(arguments.input, arguments.diff, arguments.output, arguments.temp_path)
     generator.run()
 
 
@@ -21,6 +21,10 @@ def parse_arguments(args):
     parser.add_argument("-i", "--input",
                         required=True,
                         help='Path to xlsx file',
+                        type=pathlib.Path)
+
+    parser.add_argument("-d", "--diff",
+                        help='Path to previous xlsx file',
                         type=pathlib.Path)
 
     parser.add_argument("-o", "--output",

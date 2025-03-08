@@ -13,16 +13,20 @@
       {% for h in helfer %}
         <div class="karte Status{{ h.status }} {% if h.anwaerter %}Anwaerter{% endif %}">
           <div class="name">{{ h.nachname }}, {{ h.vorname }}</div>
-            <div class="images-container">
-                <img class="symbol" src="{{ h.symbol }}" alt="{{ h.einheit }}" />
-                <div class="barcode"><img src="{{ h.ausweisimage|safe }}" /></div>
-            </div>
+          {% if h.status == "Ausgeschieden" %}
+          <div class="placeholder">Ausgeschieden</div>
+          {% else %}
+          <div class="images-container">
+              <img class="symbol" src="{{ h.symbol }}" alt="{{ h.einheit }}" />
+              <div class="barcode"><img src="{{ h.ausweisimage|safe }}" /></div>
+          </div>
           <div class="position">{{ h.position }}</div>
           <div class="funktionen">
             {% for q in h.funktionen %}
             <span class="funktion" style="color: {{ q.fontcolor }}; background-color: {{ q.backgroundcolor }}">{{ q.short }}</span>
             {% endfor %}
           </div>
+          {% endif %}
         </div>
       {% endfor %}
     </div>
