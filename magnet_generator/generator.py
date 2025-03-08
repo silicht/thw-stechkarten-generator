@@ -13,6 +13,8 @@ from weasyprint import HTML
 class Generator:
     CARDS_PDF_FILENAME = "stechkarten.pdf"
     CARDS_HTML_FILENAME = "stechkarten.html"
+    DIFF_CARDS_PDF_FILENAME = "geaenderte-stechkarten.pdf"
+    DIFF_CARDS_HTML_FILENAME = "geaenderte-stechkarten.html"
     CAPTION_PDF_FILENAME = "legende.pdf"
     CAPTION_HTML_FILENAME = "legende.html"
     OVERVIEW_CSV_FILENAME = "ueberblick.csv"
@@ -39,18 +41,10 @@ class Generator:
         print("\n# Erstelle Überblick...")
         self._generate_overview(helfer_list, self.output_path / self.OVERVIEW_CSV_FILENAME)
 
-        if self.previous_input_file:
-            print("\n# Vorherige Daten einlesen...")
-            previous_input_workbook = openpyxl.load_workbook(filename=self.previous_input_file)
-            previous_helfer_list = self._load_data(previous_input_workbook)
-
-            print("\n# Helferdaten auf Änderungen prüfen...")
-            helfer_list = self._remove_not_changed_helfer(helfer_list, previous_helfer_list)
-
         print("\n# Erstelle Barcodes...")
         self._generate_barcodes(helfer_list)
 
-        print("\n# Erstelle Stechkarten...")
+        print("\n# Erstelle Alle Stechkarten...")
         stechkarten_html_file = self._generate_stechkarten_html(helfer_list, self.CARDS_HTML_FILENAME)
         self._generate_pdf(stechkarten_html_file, self.output_path / self.CARDS_PDF_FILENAME)
 
@@ -58,9 +52,24 @@ class Generator:
         legende_html_file = self._generate_legende_html(input_workbook, self.CAPTION_HTML_FILENAME)
         self._generate_pdf(legende_html_file, self.output_path / self.CAPTION_PDF_FILENAME)
 
+        if self.previous_input_file:
+            print("\n# Vorherige Daten einlesen...")
+            previous_input_workbook = openpyxl.load_workbook(filename=self.previous_input_file)
+            previous_helfer_list = self._load_data(previous_input_workbook)
+
+            print("\n# Erstelle Barcodes für vorherige Helfer...")
+            self._generate_barcodes(previous_helfer_list)
+
+            print("\n# Helferdaten auf Änderungen prüfen...")
+            changed_helfer_list = self._get_changed_helfer(helfer_list, previous_helfer_list)
+
+            print("\n# Erstelle Geänderte Stechkarten...")
+            changed_stechkarten_html_file = self._generate_stechkarten_html(changed_helfer_list, self.DIFF_CARDS_HTML_FILENAME)
+            self._generate_pdf(changed_stechkarten_html_file, self.output_path / self.DIFF_CARDS_PDF_FILENAME)
+
         print("\n# Fertig!")
 
-    def _remove_not_changed_helfer(self, helfer_list, previous_helfer_list):
+    def _get_changed_helfer(self, helfer_list, previous_helfer_list):
         result = []
         for helfer in helfer_list:
             previous_helfer = self._find_helfer(previous_helfer_list, helfer["vorname"], helfer["nachname"])
@@ -209,7 +218,7 @@ class Generator:
         counter = 0
         for h in helfer_list:
             if "ausweisnummer" in h:
-                absolute_path = Code128(h["ausweisnummer"], writer=SVGWriter()).save(
+                Code128(h["ausweisnummer"], writer=SVGWriter()).save(
                     f"{self.temp_path}/barcodes/{h["ausweisnummer"]}", {})
 
                 h["ausweisimage"] = f"barcodes/{h["ausweisnummer"]}.svg"
@@ -265,7 +274,8 @@ class Generator:
         HTML(filename=html_file).write_pdf(pdf_file)
         print(f"PDF erstellt: {pdf_file}")
 
-    def _generate_overview(self, helfer_list, output_file: pathlib.Path):
+    @staticmethod
+    def _generate_overview(helfer_list, output_file: pathlib.Path):
         columns = [ "nachname", "vorname", "position" ]
 
         for h in helfer_list:
