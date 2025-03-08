@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "magnet-generator"
-version = "0.1.0"
+version = "1.0.0"
 description = "Generiere Karten für die THW-Anwesenheitstafel"
 authors = ["Simon Lichtinghagen <simon@lichtinghagen.com>"]
 license = "MIT"
@@ -13,7 +13,7 @@ openpyxl = "^3.1.2"
 yattag = "^1.15.1"
 jinja2 = "^3.1.4"
 python-barcode = "^0.15.1"
-weasyprint = "^63.0"
+weasyprint = "^64.1"
 
 [tool.poetry.scripts]
 magnet-generator = 'magnet_generator.main:main'
