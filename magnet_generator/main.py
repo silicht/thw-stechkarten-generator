@@ -28,8 +28,7 @@ def parse_arguments(args):
                         type=pathlib.Path)
 
     parser.add_argument("-o", "--output",
-                        required=True,
-                        help='Output directory',
+                        help='Output directory (optional - directory of input file used if not set)',
                         type=pathlib.Path)
 
     parser.add_argument("-p", "--temp-path",

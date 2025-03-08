@@ -22,7 +22,7 @@ class Generator:
     def __init__(self, input_file: pathlib.Path, previous_input_file: pathlib.Path, output_directory: pathlib.Path, temp_path: pathlib.Path):
         self.input_file = input_file
         self.previous_input_file = previous_input_file
-        self.output_path = output_directory
+        self.output_path = output_directory or input_file.parent
         self.temp_path = temp_path or pathlib.Path(tempfile.TemporaryDirectory().name)
 
     def run(self):
