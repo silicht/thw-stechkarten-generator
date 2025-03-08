@@ -21,12 +21,12 @@ def parse_arguments(args):
     parser.add_argument("-i", "--input",
                         required=True,
                         help='Path to xlsx file',
-                        type=str)
+                        type=pathlib.Path)
 
     parser.add_argument("-o", "--output",
                         required=True,
-                        help='Output file',
-                        type=str)
+                        help='Output directory',
+                        type=pathlib.Path)
 
     parser.add_argument("-p", "--temp-path",
                         help='Path for temporary files',

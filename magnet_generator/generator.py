@@ -1,5 +1,4 @@
 import csv
-import os
 import pathlib
 import tempfile
 from pathlib import Path
@@ -12,28 +11,45 @@ from weasyprint import HTML
 
 
 class Generator:
-    def __init__(self, input_file: str, output_file: str, temp_path: pathlib.Path):
+    CARDS_PDF_FILENAME = "stechkarten.pdf"
+    CARDS_HTML_FILENAME = "stechkarten.html"
+    CAPTION_PDF_FILENAME = "legende.pdf"
+    CAPTION_HTML_FILENAME = "legende.html"
+    OVERVIEW_CSV_FILENAME = "ueberblick.csv"
+
+    def __init__(self, input_file: pathlib.Path, output_directory: pathlib.Path, temp_path: pathlib.Path):
+        self.input_file = input_file
         self.workbook = openpyxl.load_workbook(filename=input_file)
-        self.helfer = []
-        self.output_file = output_file
-        self.output_path = os.path.dirname(self.output_file)
+        self.output_path = output_directory
         self.temp_path = temp_path or tempfile.TemporaryDirectory()
 
-    def run(self):
-        print("Run MagnetGenerator\n")
+        self.helfer = []
 
-        print("Daten einlesen...")
+    def run(self):
+        print("Run MagnetGenerator")
+
+        print("Daten-Datei:\t\t\t" + str(self.input_file))
+        print("Ausgabe-Verzeichnis:\t" + str(self.output_path))
+
+        print("\n# Daten einlesen...")
         self._load_helfer()
         self._load_qualifikationen()
         self._load_symbols()
         self._load_helfernummern()
-
-        print("\nDateien generieren...")
         self._generate_barcodes()
-        self._generate_html()
-        self._generate_pdf()
-        self._generate_overview()
-        self._generate_legende()
+
+        print("\n# Erstelle Stechkarten...")
+        stechkarten_html_file = self._generate_stechkarten_html(self.CARDS_HTML_FILENAME)
+        self._generate_pdf(stechkarten_html_file, self.output_path / self.CARDS_PDF_FILENAME)
+
+        print("\n# Erstelle Legende...")
+        legende_html_file = self._generate_legende_html(self.CAPTION_HTML_FILENAME)
+        self._generate_pdf(legende_html_file, self.output_path / self.CAPTION_PDF_FILENAME)
+
+        print("\n# Erstelle Überblick...")
+        self._generate_overview(self.output_path / self.OVERVIEW_CSV_FILENAME)
+
+        print("\n# Fertig!")
 
     def _load_helfer(self):
         self.helfer = []
@@ -135,7 +151,6 @@ class Generator:
             print("\nBitte in Tabelle \"Zusätzliche Helfernummern\" aufnehmen!")
 
     def _generate_barcodes(self):
-
         Path(self.temp_path).joinpath("barcodes").mkdir(parents=True, exist_ok=True)
 
         counter = 0
@@ -150,25 +165,54 @@ class Generator:
 
         print(f"{counter} Barcodes erstellt")
 
-    def _generate_html(self):
+    def _generate_stechkarten_html(self, html_filename) -> pathlib.Path:
         env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
         template = env.get_template("stechkarten.html")
-
         result = template.render(helfer=self.helfer)
 
-        self.temp_html_file = self.temp_path / "output.html"
+        temp_html_file = self.temp_path / html_filename
+        self._generate_html(result, temp_html_file)
 
-        output_file = open(self.temp_html_file, "w")
-        output_file.write(result)
-        output_file.close()
+        return temp_html_file
 
-        print(f"Temporäre HTML-Datei erstellt: {self.temp_html_file}")
+    def _generate_legende_html(self, html_filename) -> pathlib.Path:
+        qualifikationen = []
 
-    def _generate_pdf(self):
-        HTML(filename=self.temp_html_file).write_pdf(self.output_file)
-        print(f"Stechkarten (PDF) erstellt: {self.output_file}")
+        for q in self.workbook["Qualifikationszuordnung"]:
+            if q[2].value == "Kurzname":
+                continue
 
-    def _generate_overview(self):
+            qualifikationen.append({
+                "quelle": q[0].value,
+                "qualifikation": q[1].value,
+                "short": q[2].value,
+                "backgroundcolor": q[3].value,
+                "fontcolor": q[4].value
+            })
+
+        env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
+        template = env.get_template("legende.html")
+        result = template.render(qualifikationen=qualifikationen)
+
+        temp_html_file = self.temp_path / html_filename
+        self._generate_html(result, temp_html_file)
+
+        return temp_html_file
+
+    @staticmethod
+    def _generate_html(content: str, html_filename: str):
+        with open(html_filename, "w") as output_file:
+            output_file.write(content)
+            output_file.close()
+
+        print(f"HTML erstellt: {html_filename}")
+
+    @staticmethod
+    def _generate_pdf(html_file: pathlib.Path, pdf_file: pathlib.Path):
+        HTML(filename=html_file).write_pdf(pdf_file)
+        print(f"PDF erstellt: {pdf_file}")
+
+    def _generate_overview(self, output_file: pathlib.Path):
         columns = [ "nachname", "vorname", "position" ]
 
         for h in self.helfer:
@@ -188,34 +232,9 @@ class Generator:
 
             rows.append(row)
 
-        overview_file = self.temp_path / "overview.csv"
-        with open(overview_file, 'w', newline='') as csvfile:
+        with open(output_file, 'w', newline='') as csvfile:
             overview_writer = csv.writer(csvfile)
             overview_writer.writerow(columns)
             overview_writer.writerows(rows)
 
-        print(f"Übersicht erstellt: {overview_file}")
-
-    def _generate_legende(self):
-        qualifikationen = []
-
-        for q in self.workbook["Qualifikationszuordnung"]:
-            if q[2].value == "Kurzname":
-                continue
-
-            qualifikationen.append({
-                "quelle": q[0].value,
-                "qualifikation": q[1].value,
-                "short": q[2].value,
-                "backgroundcolor": q[3].value,
-                "fontcolor": q[4].value
-            })
-
-        env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
-        template = env.get_template("legende.html")
-        result = template.render(qualifikationen=qualifikationen)
-
-        legende_file = self.temp_path / "legende.pdf"
-        HTML(string=result).write_pdf(legende_file)
-
-        print(f"Legende (PDF) erstellt: {legende_file}")
+        print(f"Übersicht erstellt: {output_file}")
