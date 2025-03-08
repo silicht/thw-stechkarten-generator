@@ -23,7 +23,7 @@ class Generator:
         self.input_file = input_file
         self.previous_input_file = previous_input_file
         self.output_path = output_directory
-        self.temp_path = temp_path or tempfile.TemporaryDirectory()
+        self.temp_path = temp_path or pathlib.Path(tempfile.TemporaryDirectory().name)
 
     def run(self):
         print("Run MagnetGenerator")
