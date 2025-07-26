@@ -1,5 +1,6 @@
 import csv
 import pathlib
+import re
 import tempfile
 from pathlib import Path
 
@@ -113,7 +114,7 @@ class Generator:
                 "nachname": row[0].value,
                 "vorname": row[1].value,
                 "status": row[2].value,
-                "einheit": "JuGR" if row[2].value == "JHe" else row[4].value or "",
+                "einheit": "JuGr" if row[2].value == "JHe" else row[4].value or "",
                 "position": "Junghelfer/in" if row[2].value == "JHe" else row[5].value or "Nicht positioniert",
                 "experte": True if row[10].value == "bestätigt" else False,
                 "anwaerter": row[5].value == "Helferanwärter/in",
@@ -170,13 +171,19 @@ class Generator:
 
     @staticmethod
     def _load_symbols(workbook, helfer_list):
+        group_regex = re.compile(r'(\d\. (TZ/)?)?(?P<einheit>.+)')
+
         for h in helfer_list:
             filename = "Helfer.svg"
 
-            for symbol in workbook["Symbolzuordnung"]:
-                if h["einheit"] == symbol[0].value:
-                    filename = symbol[1].value
-                    continue
+            einheit_search = group_regex.search(h["einheit"])
+            if einheit_search:
+                shorted_einheit = einheit_search.group('einheit')
+
+                for symbol in workbook["Symbolzuordnung"]:
+                    if shorted_einheit == symbol[0].value:
+                        filename = symbol[1].value
+                        continue
 
             symbol_path = pathlib.Path(__file__).parent / f"THW_Einheiten/{filename}"
             h["symbol"] = f"file://{symbol_path}"
