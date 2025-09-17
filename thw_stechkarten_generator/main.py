@@ -3,7 +3,7 @@ import importlib.metadata
 import pathlib
 import sys
 
-from magnet_generator.generator import Generator
+from thw_stechkarten_generator.generator import Generator
 
 
 def main():

@@ -235,7 +235,7 @@ class Generator:
         print(f"{counter} Barcodes erstellt")
 
     def _generate_stechkarten_html(self, helfer_list, html_filename) -> pathlib.Path:
-        env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
+        env = Environment(loader=PackageLoader("thw_stechkarten_generator"), autoescape=select_autoescape())
         template = env.get_template("stechkarten.html")
         result = template.render(helfer=helfer_list)
 
@@ -259,7 +259,7 @@ class Generator:
                 "fontcolor": q[4].value
             })
 
-        env = Environment(loader=PackageLoader("magnet_generator"), autoescape=select_autoescape())
+        env = Environment(loader=PackageLoader("thw_stechkarten_generator"), autoescape=select_autoescape())
         template = env.get_template("legende.html")
         result = template.render(qualifikationen=qualifikationen)
 
