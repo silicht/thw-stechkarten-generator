@@ -14,9 +14,9 @@ def main():
 
 
 def parse_arguments(args):
-    version = importlib.metadata.version('magnet-generator')
+    version = importlib.metadata.version('thw-stechkarten-generator')
     parser = argparse.ArgumentParser(
-        prog='MagnetGenerator',
+        prog='thw-stechkarten-generator',
         description='Generiere Karten für die THW-Anwesenheitstafel'
     )
 
